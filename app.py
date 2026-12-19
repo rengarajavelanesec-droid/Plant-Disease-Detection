@@ -3,9 +3,9 @@ import streamlit as st
 import tensorflow as tf
 import numpy as np
 import cv2
+import json
 
 from PIL import Image
-from pathlib import Path
 
 # Page configuration
 st.set_page_config(
@@ -18,6 +18,19 @@ st.set_page_config(
 @st.cache_resource
 def load_model():
     return tf.keras.models.load_model("best_plant_model.keras")
+
+
+# Load class names from JSON
+with open("class_indices.json", "r") as file:
+    class_indices = json.load(file)
+
+class_names = [
+    name for name, index in sorted(
+        class_indices.items(),
+        key=lambda item: item[1]
+    )
+]
+
 
 # Grad-CAM function
 def make_gradcam_heatmap(img_array, model, last_conv_layer_name):
@@ -66,13 +79,6 @@ def make_gradcam_heatmap(img_array, model, last_conv_layer_name):
     return heatmap.numpy()
 
 
-# Load class names
-class_names = sorted([
-    folder.name
-    for folder in Path("dataset/color").iterdir()
-    if folder.is_dir()
-])
-
 # Sidebar navigation
 st.sidebar.title("🌿 Plant Disease AI")
 
@@ -87,9 +93,13 @@ if page == "Disease Detection":
 
     st.title("🌿 Plant Disease Detection")
 
-    st.write("Upload a plant leaf image to identify its disease.")
+    st.write(
+        "Upload a plant leaf image to identify its disease."
+    )
 
-    st.write(f"Model supports {len(class_names)} disease classes.")
+    st.write(
+        f"Model supports {len(class_names)} disease classes."
+    )
 
     uploaded_file = st.file_uploader(
         "Choose a leaf image",
@@ -207,11 +217,7 @@ elif page == "Model Performance":
         "Weighted Average": [0.95, 0.95, 0.95]
     }
 
-    st.dataframe(
-        metric_data,
-        width="stretch",
-        hide_index=True
-    )
+    st.table(metric_data)
 
     st.divider()
 
