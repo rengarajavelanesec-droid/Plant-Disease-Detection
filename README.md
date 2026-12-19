@@ -1,5 +1,9 @@
 # 🌿 Plant Disease Detection Using Deep Learning
+## 🚀 Live Demo
 
+Try the application here:
+
+[🌿 Plant Disease Detection – Live Demo](https://plant-disease-detection-afff24mxny5wtafbgxkbiv.streamlit.app)
 ## 📌 Project Overview
 
 Plant Disease Detection is a deep learning-based application that identifies plant leaf diseases from uploaded images.
